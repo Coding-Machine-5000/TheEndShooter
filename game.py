@@ -17,6 +17,7 @@ aethermusic_ran=["Aether1.mp3","Aether2.mp3","Aether3.mp3"]
 bullet_fails=0
 enemy_fails=0
 mine_fails=0
+wasSent=False
 #start the pygame module 
 pygame.mixer.init()
 pygame.init() 
@@ -60,7 +61,7 @@ frame_ticks=0
 canFireMine=False
 enemy_limit=25
 mx=x
-eternalholiday=random.randint(0,100)
+eternalholiday=int(input("Set the theme for your run (96-100 for Halloween, 91-95 for Christmas, 86-90 for MS+ Release, 81-85 for Independence Day, 76-80 for DDLC Release) "))
 bossSprite=pygame.image.load(boss)
 finalbossSprite=pygame.image.load(final_boss)
 queenbossSprite=pygame.image.load(queen_boss)
@@ -89,15 +90,15 @@ enemySpawnChance=0
 my=playerbase
 score=0
 highscore=score
-if datetime.date.month == 10 or (eternalholiday > 95 and eternalholiday <= 100):
+if (eternalholiday > 95 and eternalholiday <= 100):
   bg_island_choice="BGHalloween.png"
-elif datetime.date.month == 12 or (eternalholiday > 90 and eternalholiday <= 95):
+elif (eternalholiday > 90 and eternalholiday <= 95):
   bg_island_choice="BGChristmas.png"
-elif datetime.date.month == 6 or (eternalholiday > 85 and eternalholiday <= 90):
+elif (eternalholiday > 85 and eternalholiday <= 90):
   bg_island_choice="BGMinesweeper.png"
-elif datetime.date.month == 7 or (eternalholiday > 80 and eternalholiday <= 85):
+elif (eternalholiday > 80 and eternalholiday <= 85):
   bg_island_choice="BGAmericanVanilla.png"
-elif datetime.date.month == 9 or (eternalholiday > 75 and eternalholiday <= 80):
+elif (eternalholiday > 75 and eternalholiday <= 80):
     bg_island_choice="BGDDLC.png"
 else:
   bg_island_choice=bg_island_list[random.randint(0,3)]
@@ -218,18 +219,21 @@ def update_enemy(rate):
     print("Enemy update failure! (Instance #"+str(enemy_fails)+")")
 def spawn_enemy(posx,posy,hp):
   global enemyRect
-  if datetime.date.month == 10 or (eternalholiday > 95 and eternalholiday <= 100):
-    enemySprite=pygame.image.load(enemy_img_list[1])
-  elif datetime.date.month == 12 or (eternalholiday > 90 and eternalholiday <= 95):
-    enemySprite=pygame.image.load(enemy_img_list[2])
-  elif datetime.date.month == 6 or (eternalholiday > 85 and eternalholiday <= 90):
-    enemySprite=pygame.image.load(enemy_img_list[3])
-  elif datetime.date.month == 7 or (eternalholiday > 80 and eternalholiday <= 85):
-    enemySprite=pygame.image.load(enemy_img_list[4])
-  elif datetime.date.month == 9 or (eternalholiday > 75 and eternalholiday <= 80):
-    enemySprite=pygame.image.load(enemy_img_list[5])
+  if inAether==True:
+    enemySprite=pygame.image.load("enemy_aether.png")
   else:
-    enemySprite=pygame.image.load(enemy_img_list[0])
+    if datetime.date.month == 10 or (eternalholiday > 95 and eternalholiday <= 100):
+      enemySprite=pygame.image.load(enemy_img_list[1])
+    elif datetime.date.month == 12 or (eternalholiday > 90 and eternalholiday <= 95):
+      enemySprite=pygame.image.load(enemy_img_list[2])
+    elif datetime.date.month == 6 or (eternalholiday > 85 and eternalholiday <= 90):
+      enemySprite=pygame.image.load(enemy_img_list[3])
+    elif datetime.date.month == 7 or (eternalholiday > 80 and eternalholiday <= 85):
+      enemySprite=pygame.image.load(enemy_img_list[4])
+    elif datetime.date.month == 9 or (eternalholiday > 75 and eternalholiday <= 80):
+      enemySprite=pygame.image.load(enemy_img_list[5])
+    else:
+      enemySprite=pygame.image.load(enemy_img_list[0])
   enemy_list.append(enemySprite)
   enemyRect=enemySprite.get_rect()
   enemyRect.y=posy
@@ -461,15 +465,15 @@ while keep_playing==True:
   draw_player(playerSprite, x, playerbase)
   if scroll_y >= 1024:
     scroll_y=-1024
-    if datetime.date.month == 10 or (eternalholiday > 95 and eternalholiday <= 100):
+    if (eternalholiday > 95 and eternalholiday <= 100):
       bg_island_choice="BGHalloween.png"
-    elif datetime.date.month == 12 or (eternalholiday > 90 and eternalholiday <= 95):
+    elif (eternalholiday > 90 and eternalholiday <= 95):
       bg_island_choice="BGChristmas.png"
-    elif datetime.date.month == 6 or (eternalholiday > 85 and eternalholiday <= 90):
+    elif (eternalholiday > 85 and eternalholiday <= 90):
       bg_island_choice="BGMinesweeper.png"
-    elif datetime.date.month == 7 or (eternalholiday > 80 and eternalholiday <= 85):
+    elif (eternalholiday > 80 and eternalholiday <= 85):
       bg_island_choice="BGAmericanVanilla.png"
-    elif datetime.date.month == 9 or (eternalholiday > 75 and eternalholiday <= 80):
+    elif (eternalholiday > 75 and eternalholiday <= 80):
       bg_island_choice="BGDDLC.png"
     else:
       bg_island_choice=bg_island_list[random.randint(0,3)]
@@ -480,17 +484,20 @@ while keep_playing==True:
     state="Game Over"
     score=0
     screen.blit(screenSprite, (100,200))
-    try:
-      url = "http://127.0.0.1:3000/add"
-      parameters = {    "username": username,    "score": highscore}
-      response = requests.get(url, params=parameters)
-      response.raise_for_status()
-      data = response.json()
-      print("Successfully written results to leaderboard:", data["result"])
-    except:
-      print("The web server is not running! Run the server in another terminal window or use a different method of running the server!")
+    if wasSent==False:
+      try:
+        url = "http://127.0.0.1:3000/submit"
+        parameters = {    "username": username,    "score": highscore}
+        response = requests.get(url, params=parameters)
+        response.raise_for_status()
+        data = response.json()
+        print("Successfully written results to leaderboard:", data["result"])
+      except:
+        print("The web server is not running, or the route given was invalid. Run the server in another terminal window or use a different method of running the server, or fix the route and try again.")
+      wasSent=True
     if pressed[pygame.K_r]:
       state="Loop"
+      wasSent=False
       enemies_escaped=0
       enemies_killed=0
       boss_y=-100

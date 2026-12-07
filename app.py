@@ -4,17 +4,22 @@ app=Flask(__name__)
 
 app.secret_key='supersecretkey'
 
+connect = sqlite3.connect('scoreboard.db')
+connect.execute(
+    'CREATE TABLE IF NOT EXISTS LEADERBOARD (username TEXT, score TEXT)'
+)
+
 @app.route('/')
 def home():
     return render_template("index.html")
 @app.route('/leaderboard', methods=['GET','POST'] )
 def leaderboard():
-    connect = sqlite3.connect('scoreboard.db')
-    cursor = connect.cursor()
-    cursor.execute('SELECT * FROM LEADERBOARD ORDER BY score ASC;')
+    with sqlite3.connect('scoreboard.db') as users:
+        cursor = users.cursor()
+        cursor.execute('SELECT * FROM LEADERBOARD ORDER BY score ASC;')
 
-    data = cursor.fetchall()
-    return render_template("leaderboard.html", data=data)
+        data = cursor.fetchall()
+        return render_template("leaderboard.html", data=data)
 
 @app.route('/info')
 def info():
@@ -28,8 +33,12 @@ def enemies():
 @app.route("/info/scoring")
 def scoring():
     return render_template("scoring.html")
-@app.route("/add", methods=['GET'])
+@app.route("/submit", methods=['GET'])
 def autoadd():
+    username=request.args.get("username", default="Player")
+    print(username)
+    score=request.args.get("highscore", default=0, type=int)
+    print(score)
     with sqlite3.connect("scoreboard.db") as users:
         cursor = users.cursor()
         cursor.execute("INSERT OR REPLACE INTO LEADERBOARD \
@@ -37,11 +46,7 @@ def autoadd():
                        (username, score))
         users.commit()
     return render_template("index.html")
-    
-connect = sqlite3.connect('scoreboard.db')
-connect.execute(
-    'CREATE TABLE IF NOT EXISTS LEADERBOARD (username TEXT, score TEXT)'
-)
+
 
 #This if statement will ensure that the Flask app will only run if the script is executed directly and not when import is a module.
 if __name__=='__main__':
