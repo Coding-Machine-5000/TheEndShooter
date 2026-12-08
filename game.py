@@ -45,7 +45,7 @@ hasSpawned=False
 hasSpawnedFinal=False
 finalDead = False
 if enableHardMode == True:
-  threshold=60
+  threshold=70
 else:
   threshold=85
 inAether=False
@@ -520,7 +520,7 @@ while keep_playing==True:
     enemy_limit=50
   elif inAether==True and state=="Loop" and hasSpawnedFinal==True and hasSpawned==True and spawnedFinalBoss==False:
     if enableHardMode == True:
-      threshold=60
+      threshold=70
     else:
       threshold=85
     enemy_limit=75
@@ -577,7 +577,10 @@ while keep_playing==True:
       hasSpawnedFinal=False
       hasSpawnedQueen=False
       finalDead=False
-      threshold=85
+      if enableHardMode == True:
+        threshold=70
+      else:
+        threshold=85
       spawnedBoss=False
       enemy_limit=25
       bullets.clear()
