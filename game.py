@@ -44,7 +44,10 @@ screen_height=1000
 hasSpawned=False
 hasSpawnedFinal=False
 finalDead = False
-threshold=85
+if enableHardMode == True:
+  threshold=60
+else:
+  threshold=85
 inAether=False
 #color code constants 
 THE_END = (33, 24, 36)
@@ -496,18 +499,30 @@ while keep_playing==True:
     elif finalboss_health <=99 and finalboss_health >=0 and state=="Loop":
       screen.blit(text5, (545, 825))
   if spawnedBoss==False and boss_deaths==1 and state=="Loop":
-    threshold=75
+    if enableHardMode == True:
+      threshold=60
+    else:
+      threshold=75
     hasSpawned=False
     boss_y=-100
     boss_health=boss_health_base
   elif spawnedBoss==False and hasSpawned==True and boss_deaths==2 and state=="Loop":
-    threshold=70
+    if enableHardMode == True:
+      threshold=55
+    else:
+      threshold=70
     enemy_limit=35
   elif spawnedFinalBoss==False and hasSpawned==True and hasSpawnedFinal==True and state=="Loop":
-    threshold=35
+    if enableHardMode == True:
+      threshold=20
+    else:
+      threshold=35
     enemy_limit=50
   elif inAether==True and state=="Loop" and hasSpawnedFinal==True and hasSpawned==True and spawnedFinalBoss==False:
-    threshold=85
+    if enableHardMode == True:
+      threshold=60
+    else:
+      threshold=85
     enemy_limit=75
   for bullet_number in range(0,len(bullets)-1):
     screen.blit(bullets[bullet_number], (bullet_rects[bullet_number].x,bullet_rects[bullet_number].y))
