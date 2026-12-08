@@ -7,13 +7,21 @@ import os
 import requests
 username=input("Enter a username to be written to the leaderboard automatically: ")
 enableHardMode=input("Enable Hard Mode? (YES/NO) ")
+enableDebug=input("Enable Debug Mode? (YES/NO) [Gives you information on update failures and other information]")
+if enableDebug.upper() == "YES":
+  enableDebug = True
+elif enableDebug.upper() == "NO":
+  enableDebug = False
+else:
+  enableDebug = False
 if enableHardMode.upper() == "YES":
   enableHardMode = True
 elif enableHardMode.upper() == "NO":
   enableHardMode = False
 else:
   enableHardMode = False
-  print("Response given is invalid, Defaulting HM to OFF")
+  if enableDebug == True:
+    print("Response given is invalid, Defaulting HM to OFF")
 os.environ['SDL_VIDEO_WINDOW_POS'] = "%d,%d" % (0,0)
 bullets=[]
 bullet_rects=[]
@@ -75,7 +83,8 @@ if enableHardMode == False:
   try:
     eternalholiday=int(input("Set the theme for your run (96-100 for Halloween, 91-95 for Christmas, 86-90 for MS+ Release, 81-85 for Independence Day, 76-80 for DDLC Release) "))
   except ValueError:
-    print("Invalid input, setting to default (0)")
+    if enableDebug == True:
+      print("Invalid input, setting to default (0)")
     eternalholiday=0
 else:
   eternalholiday=0
@@ -211,7 +220,8 @@ def update_bullet(rate):
                 impact.play()
     except:
       bullet_fails+=1
-      print("A bullet attempted to update when it does not exist. (Instance #"+str(bullet_fails)+")")
+      if enableDebug == True:
+        print("A bullet attempted to update when it does not exist. (Instance #"+str(bullet_fails)+")")
 played2=False
 def create_bullet():
   global playerbulletRect
@@ -238,7 +248,8 @@ def update_enemy(rate):
         alarm.play()
   except:
     enemy_fails+=1
-    print("An enemy has tried to update while it's already dead. (Instance #"+str(enemy_fails)+")")
+    if enableDebug == True:
+      print("An enemy has tried to update while it's already dead. (Instance #"+str(enemy_fails)+")")
 def spawn_enemy(posx,posy,hp):
   global enemyRect
   if inAether==True:
@@ -306,7 +317,8 @@ try:
   currentMusic=pygame.mixer.music.load(background)
   pygame.mixer.music.play(loops=-1, start=0.0, fade_ms=0)  
 except:
-  print("Missing the file for music!")
+  if enableDebug == True:
+    print("Missing the file for music!")
 if enableHardMode == True:
   time.sleep(6)
 #create a screen with dimensions 
@@ -386,7 +398,8 @@ while keep_playing==True:
       enemy_health.clear()
     except:
       mine_fails+=1
-      print("Cosmic Mine attempted to kill enemy that does not exist. (Instance #"+str(mine_fails)+")")
+      if enableDebug == True:
+        print("Cosmic Mine attempted to kill enemy that does not exist. (Instance #"+str(mine_fails)+")")
     minesounds.play(boom)
     played2=False
     mine_cooldown=1250
@@ -531,9 +544,11 @@ while keep_playing==True:
         response = requests.get(url, params=parameters)
         response.raise_for_status()
         data = response.json()
-        print("Successfully written results to leaderboard:", data["result"])
+        if enableDebug == True:
+          print("Successfully written results to leaderboard:", data["result"])
       except:
-        print("The web server is not running, or the route given was invalid. Run the server in another terminal window or use a different method of running the server, or fix the route and try again.")
+        if enableDebug == True:
+          print("The web server is not running, or the route given was invalid. Run the server in another terminal window or use a different method of running the server, or fix the route and try again.")
       wasSent=True
     if pressed[pygame.K_r]:
       state="Loop"
@@ -563,7 +578,8 @@ while keep_playing==True:
             currentMusic=pygame.mixer.music.load(background)
             pygame.mixer.music.play(loops=-1, start=0.0, fade_ms=0) 
           except:
-            print("Missing the file for music!")
+            if enableDebug == True:
+              print("Missing the file for music!")
   elif score >= highscore:
     highscore=score
   screen.blit(text,(0, 900))
@@ -576,7 +592,8 @@ while keep_playing==True:
       currentMusic=pygame.mixer.music.load(background_aether)
       pygame.mixer.music.play(loops=-1, start=0.0, fade_ms=0) 
     except:
-      print("Missing the file for music!")
+      if enableDebug == True:
+        print("Missing the file for music!")
   #This function call updates the screen 
   pygame.display.update() 
   update_enemy(1)
