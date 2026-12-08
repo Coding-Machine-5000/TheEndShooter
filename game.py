@@ -2,9 +2,18 @@
 import pygame 
 import random
 import datetime
+import time
 import os
 import requests
 username=input("Enter a username to be written to the leaderboard automatically: ")
+enableHardMode=input("Enable Hard Mode? (YES/NO) ")
+if enableHardMode.upper() == "YES":
+  enableHardMode = True
+elif enableHardMode.upper() == "NO":
+  enableHardMode = False
+else:
+  enableHardMode = False
+  print("Response given is invalid, Defaulting HM to OFF")
 os.environ['SDL_VIDEO_WINDOW_POS'] = "%d,%d" % (0,0)
 bullets=[]
 bullet_rects=[]
@@ -46,7 +55,8 @@ santaenemy='enemy_xmas.png'
 dokenemy='enemy_dk.png'
 ninemy='enemy_msp.png'
 americanenemy='enemy_j4.png'
-enemy_img_list=[enemy, enemyOLantern, santaenemy, ninemy, americanenemy, dokenemy]
+hmenemy='enemy_hm.png'
+enemy_img_list=[enemy, enemyOLantern, santaenemy, ninemy, americanenemy, dokenemy, hmenemy]
 boss='boss.png'
 final_boss='final_boss.png'
 queen_boss='queen_boss.png'
@@ -61,7 +71,14 @@ frame_ticks=0
 canFireMine=False
 enemy_limit=25
 mx=x
-eternalholiday=int(input("Set the theme for your run (96-100 for Halloween, 91-95 for Christmas, 86-90 for MS+ Release, 81-85 for Independence Day, 76-80 for DDLC Release) "))
+if enableHardMode == False:
+  try:
+    eternalholiday=int(input("Set the theme for your run (96-100 for Halloween, 91-95 for Christmas, 86-90 for MS+ Release, 81-85 for Independence Day, 76-80 for DDLC Release) "))
+  except ValueError:
+    print("Invalid input, setting to default (0)")
+    eternalholiday=0
+else:
+  eternalholiday=0
 bossSprite=pygame.image.load(boss)
 finalbossSprite=pygame.image.load(final_boss)
 queenbossSprite=pygame.image.load(queen_boss)
@@ -100,6 +117,8 @@ elif (eternalholiday > 80 and eternalholiday <= 85):
   bg_island_choice="BGAmericanVanilla.png"
 elif (eternalholiday > 75 and eternalholiday <= 80):
     bg_island_choice="BGDDLC.png"
+elif enableHardMode == True:
+  bg_island_choice="BGHardMode.png"
 else:
   bg_island_choice=bg_island_list[random.randint(0,3)]
 bg_islands=bg_island_choice
@@ -180,7 +199,10 @@ def update_bullet(rate):
                 kill.play()
               enemies_killed+=1
             else:
-              enemy_health[h]-=25
+              if enableHardMode == True:
+                enemy_health[h]-=20
+              else:
+                enemy_health[h]-=25
               bullets.remove(bullets[i])
               bullet_rects.remove(bullet_rects[i])
               if inAether == True:
@@ -189,7 +211,7 @@ def update_bullet(rate):
                 impact.play()
     except:
       bullet_fails+=1
-      print("Bullet update failure! (Instance #"+str(bullet_fails)+")")
+      print("A bullet attempted to update when it does not exist. (Instance #"+str(bullet_fails)+")")
 played2=False
 def create_bullet():
   global playerbulletRect
@@ -216,22 +238,27 @@ def update_enemy(rate):
         alarm.play()
   except:
     enemy_fails+=1
-    print("Enemy update failure! (Instance #"+str(enemy_fails)+")")
+    print("An enemy has tried to update while it's already dead. (Instance #"+str(enemy_fails)+")")
 def spawn_enemy(posx,posy,hp):
   global enemyRect
   if inAether==True:
-    enemySprite=pygame.image.load("enemy_aether.png")
+    if enableHardMode == True:
+      enemySprite=pygame.image.load("enemy_aether_hm.png")
+    else:
+      enemySprite=pygame.image.load("enemy_aether.png")
   else:
-    if datetime.date.month == 10 or (eternalholiday > 95 and eternalholiday <= 100):
+    if (eternalholiday > 95 and eternalholiday <= 100):
       enemySprite=pygame.image.load(enemy_img_list[1])
-    elif datetime.date.month == 12 or (eternalholiday > 90 and eternalholiday <= 95):
+    elif (eternalholiday > 90 and eternalholiday <= 95):
       enemySprite=pygame.image.load(enemy_img_list[2])
-    elif datetime.date.month == 6 or (eternalholiday > 85 and eternalholiday <= 90):
+    elif (eternalholiday > 85 and eternalholiday <= 90):
       enemySprite=pygame.image.load(enemy_img_list[3])
-    elif datetime.date.month == 7 or (eternalholiday > 80 and eternalholiday <= 85):
+    elif (eternalholiday > 80 and eternalholiday <= 85):
       enemySprite=pygame.image.load(enemy_img_list[4])
-    elif datetime.date.month == 9 or (eternalholiday > 75 and eternalholiday <= 80):
+    elif (eternalholiday > 75 and eternalholiday <= 80):
       enemySprite=pygame.image.load(enemy_img_list[5])
+    elif enableHardMode == True:
+      enemySprite=pygame.image.load(enemy_img_list[6])
     else:
       enemySprite=pygame.image.load(enemy_img_list[0])
   enemy_list.append(enemySprite)
@@ -262,27 +289,34 @@ minesounds=pygame.mixer.Channel(2)
 alarm=pygame.mixer.Sound("escape_warning.wav")
 screenSprite=pygame.image.load(screen_go)
 try:
-  if datetime.date.month == 10 or (eternalholiday > 95 and eternalholiday <= 100):
+  if (eternalholiday > 95 and eternalholiday <= 100):
     background = "EndHwn.mp3"
-  elif datetime.date.month == 12 or (eternalholiday > 90 and eternalholiday <= 95):
+  elif (eternalholiday > 90 and eternalholiday <= 95):
     background = "EndXmas.mp3"
-  elif datetime.date.month == 6 or (eternalholiday > 85 and eternalholiday <= 90):
-      background = "EndMS.mp3"
-  elif datetime.date.month == 9 or (eternalholiday > 75 and eternalholiday <= 80):
-      background = "EndLC.mp3"
+  elif (eternalholiday > 85 and eternalholiday <= 90):
+    background = "EndMS.mp3"
+  elif (eternalholiday > 75 and eternalholiday <= 80):
+    background = "EndLC.mp3"
+  elif enableHardMode == True:
+    background = "EndHM.mp3"
   else:
     background = "End.mp3"
   background_aether = aethermusic_ran[random.randint(0,2)]
-  bulletenemysounds.play(begin,loops=0,maxtime=0,fade_ms=0)
+  
   currentMusic=pygame.mixer.music.load(background)
-  pygame.mixer.music.play(loops=-1, start=0.0, fade_ms=0) 
+  pygame.mixer.music.play(loops=-1, start=0.0, fade_ms=0)  
 except:
   print("Missing the file for music!")
+if enableHardMode == True:
+  time.sleep(6)
 #create a screen with dimensions 
 screen = pygame.display.set_mode((screen_width, screen_height))
 font = pygame.font.SysFont("arial", 72)
 #set the screen caption 
-pygame.display.set_caption("The End: The Space Shooter") 
+if enableHardMode == True:
+  pygame.display.set_caption("The End: The Space Shooter (Hard Mode)") 
+else:
+  pygame.display.set_caption("The End: The Space Shooter") 
 screen.fill(THE_END)
 #the clock will be used to regulate the frame rate 
 clock = pygame.time.Clock() 
@@ -290,6 +324,7 @@ clock = pygame.time.Clock()
 keep_playing=True 
 #Game Loop - needed to keep updating and redrawing the screen 
 print("\033[H\033[J", end="")
+bulletenemysounds.play(begin,loops=0,maxtime=0,fade_ms=0)
 while keep_playing==True: 
   #iterates over the current list of events(checks for events)  
   for event in pygame.event.get(): 
@@ -351,7 +386,7 @@ while keep_playing==True:
       enemy_health.clear()
     except:
       mine_fails+=1
-      print("Cosmic Mine failure! (Instance #"+str(mine_fails)+")")
+      print("Cosmic Mine attempted to kill enemy that does not exist. (Instance #"+str(mine_fails)+")")
     minesounds.play(boom)
     played2=False
     mine_cooldown=1250
@@ -374,7 +409,10 @@ while keep_playing==True:
   #all items drawn to the screen go here
   if inAether == True:
     screen.fill(THE_AETHER)
-    enemy='enemy_aether.png'
+    if enableHardMode == True:
+      hmenemy='enemy_aether_hm.png'
+    else:
+      enemy='enemy_aether.png'
     bg_island_choice="BGAether.png"
     bg_islands=bg_island_choice
   else:
@@ -475,12 +513,14 @@ while keep_playing==True:
       bg_island_choice="BGAmericanVanilla.png"
     elif (eternalholiday > 75 and eternalholiday <= 80):
       bg_island_choice="BGDDLC.png"
+    elif enableHardMode == True:
+      bg_island_choice="BGHardMode.png"
     else:
       bg_island_choice=bg_island_list[random.randint(0,3)]
     bg_islands=bg_island_choice
   else:
     scroll_y+=2
-  if enemies_escaped >=10:
+  if enemies_escaped >=10 or (enemies_escaped > 0 and enableHardMode == True):
     state="Game Over"
     score=0
     screen.blit(screenSprite, (100,200))
@@ -517,7 +557,7 @@ while keep_playing==True:
       enemy_health.clear()
       begin.play()
       inAether=False
-      if aethercontrol == True:
+      if aethercontrol == True and enableHardMode == False:
           aethercontrol=False
           try:
             currentMusic=pygame.mixer.music.load(background)
@@ -530,7 +570,7 @@ while keep_playing==True:
   screen.blit(texthigh,(0, 0))
   screen.blit(text2,(0, 825))
   screen.blit(text4, (600, 900))
-  if inAether==True and aethercontrol == False:
+  if inAether==True and aethercontrol == False and enableHardMode == False:
     aethercontrol=True
     try:
       currentMusic=pygame.mixer.music.load(background_aether)
