@@ -16,7 +16,7 @@ def home():
 def leaderboard():
     with sqlite3.connect('scoreboard.db') as users:
         cursor = users.cursor()
-        cursor.execute('SELECT * FROM LEADERBOARD ORDER BY score ASC;')
+        cursor.execute('SELECT * FROM LEADERBOARD ORDER BY score DESC LIMIT 5;')
 
         data = cursor.fetchall()
         return render_template("leaderboard.html", data=data)
@@ -33,6 +33,9 @@ def enemies():
 @app.route("/info/scoring")
 def scoring():
     return render_template("scoring.html")
+@app.route("/info/hardmode")
+def hm():
+    return render_template("hm.html")
 @app.route("/submit", methods=['GET'])
 def autoadd():
     username=request.args.get("username", default="Player")
